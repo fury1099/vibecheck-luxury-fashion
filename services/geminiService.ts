@@ -3,8 +3,11 @@ import { GoogleGenAI } from "@google/genai";
 
 export const getVibeInsight = async (productName: string, productDescription: string) => {
   try {
-    // Platform standard: Initializing with apiKey directly from process.env.API_KEY
-    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+    // Adhering to technical deployment requirements for Netlify/Vite environments.
+    // Falls back to process.env.API_KEY for platform-managed environments.
+    const apiKey = (import.meta as any).env?.VITE_GEMINI_API_KEY || process.env.API_KEY;
+    const ai = new GoogleGenAI({ apiKey });
+    
     const response = await ai.models.generateContent({
       model: 'gemini-3-flash-preview',
       contents: `You are a high-end luxury fashion consultant for the brand "Vibecheck". 
@@ -16,7 +19,6 @@ export const getVibeInsight = async (productName: string, productDescription: st
       }
     });
 
-    // Accessing text property directly
     return response.text || "This piece transcends fleeting trends, offering a timeless silhouette that defines the modern luxury wardrobe.";
   } catch (error) {
     console.error("Gemini Error:", error);
